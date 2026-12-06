@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Form {
+  id                  String     @id @default(cuid())
+  slug                String     @unique
+  title               String
+  description         String     @default("")
+  published           Boolean    @default(false)
+  locale              String     @default("en")
+  primaryColor        String     @default("#146c43")
+  backgroundColor     String     @default("#f4efe6")
+  textColor           String     @default("#1b2430")
+  font                String     @default("fraunces")
+  logoUrl             String     @default("")
+  thankYouTitle       String     @default("Thank you")
+  thankYouMessage     String     @default("Your response has been recorded.")
+  thankYouButtonLabel String     @default("")
+  thankYouRedirectUrl String     @default("")
+  webhookUrl          String     @default("")
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  questions           Question[]
+  responses           Response[]
+}
+
+model Question {
+  id          String   @id
+  formId      String
+  form        Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  position    Int
+  type        String
+  title       String
+  description String   @default("")
+  required    Boolean  @default(false)
+  optionsJson String   @default("[]")
+  logicJson   String   @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([formId, position])
+}
+
+model Response {
+  id            String   @id @default(cuid())
+  formId        String
+  form          Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  submittedAt   DateTime @default(now())
+  webhookStatus String   @default("")
+  webhookError  String   @default("")
+  answers       Answer[]
+
+  @@index([formId, submittedAt])
+}
+
+model Answer {
+  id         String   @id @default(cuid())
+  responseId String
+  response   Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  questionId String
+  valueJson  String
+
+  @@index([responseId])
+  @@index([questionId])
+}
